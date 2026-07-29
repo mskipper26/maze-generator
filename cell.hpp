@@ -13,7 +13,8 @@ enum class Directions
     UP,
     RIGHT,
     DOWN,
-    LEFT
+    LEFT,
+    NONE
 };
 
 class Cell

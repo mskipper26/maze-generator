@@ -106,6 +106,7 @@ public:
     */
     int setStart(std::size_t x=-1, std::size_t y=-1)
     {
+        Directions dir = Directions::NONE;
         if (x <= -1 || y <= -1) // at least one unspecified
         {
             if (x > -1) // column specified
@@ -114,6 +115,7 @@ public:
                 {
                     // y can be any row 0 -> H-1s
                     y = rand() % H; 
+                    dir = x == 0 ? Directions::LEFT : Directions::RIGHT;
                 }
                 else 
                 {
@@ -122,20 +124,23 @@ public:
                     if (choice)
                     {
                         y = H - 1;
+                        dir = Directions::DOWN;
                     }
                     else
                     {
                         y = 0;
+                        dir = Directions::UP;
                     }
                 }
 
             }
-            else if (y > -1) // column specified
+            else if (y > -1) // row specified
             {
                 if (y == 0 || y == H - 1)
                 {
                     // x can be any col 0 -> W-1s
                     x = rand() % W; 
+                    dir = y == 0 ? Directions::UP : Directions::DOWN;
                 }
                 else 
                 {
@@ -144,10 +149,12 @@ public:
                     if (choice)
                     {
                         x = W - 1;
+                        dir = Directions::RIGHT;
                     }
                     else
                     {
                         x = 0;
+                        dir = Directions::LEFT;
                     }
                 }
 
@@ -161,11 +168,13 @@ public:
                 {
                     x = choiceMinMax ? W - 1 : 0;
                     y = rand() % H;
+                    dir = x == 0 ? Directions::LEFT : Directions::RIGHT;
                 }
                 else // start from top/bottom (y)
                 {
                     y = choiceMinMax ? H - 1 : 0;
                     x = rand() % W;
+                    dir = y == 0 ? Directions::UP : Directions::DOWN;
                 }
             }
 
@@ -175,6 +184,7 @@ public:
         {
             start = &board[x][y];
             board.at(x).at(y).setStart();
+            board.at(x).at(y).setWall(dir, false);
             return 0;
         }
 
@@ -189,6 +199,8 @@ public:
     // TODO: extend to allow for specified end point
     int setEnd()
     {
+        Directions dir = Directions::NONE;
+
         if (!start) // start must be set first
         {
             return 1;
@@ -202,25 +214,31 @@ public:
         {
             x = W - 1;
             y = rand() % H;
+            dir = Directions::RIGHT;
+
         }
         else if (startPos.first == W - 1) // start on right side
         {
             x = 0;
             y = rand() % H;
+            dir = Directions::LEFT;
         }
-        else if (startPos.second == 0) // start on bottom
+        else if (startPos.second == 0) // start on top
         {
             y = H - 1;
             x = rand() % W;
+            dir = Directions::DOWN;
         }
-        else // start on top
+        else // start on bottom
         {
             y = 0;
             x = rand() % W;
+            dir = Directions::UP;
         }
 
         end = &board[x][y];
         board.at(x).at(y).setEnd();
+        board.at(x).at(y).setWall(dir, false);
 
         return 0;
     }
